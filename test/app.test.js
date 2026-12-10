@@ -174,6 +174,18 @@ describe('schema migration', () => {
     assert.strictEqual(dope[0].distanceUnit, 'm', 'the row unit is untouched');
   });
 
+  test('v18 firearms migrate to a blank purchase date, never a guessed one', () => {
+    const v18 = {
+      schemaVersion: 18, isDemo: false, locations: [], sellers: [], ammo: [], sessions: [],
+      firearms: [{ id: 'g1', name: 'Rifle', type: 'rifle', calibers: ['.223 Rem'],
+        cleanThreshold: 300, totalRounds: 0, notes: '', zeros: [], groups: [], cleanings: [], dope: [] }],
+    };
+    const migrated = win.migrateData(JSON.parse(JSON.stringify(v18)));
+    assert.strictEqual(migrated.schemaVersion, CURRENT);
+    assert.strictEqual(migrated.firearms[0].purchaseDate, null);
+    assert.strictEqual(migrated.isDemo, false, 'the migration must not mark real data as demo');
+  });
+
   test('a dope table that arrives without a zero unit still gets one', () => {
     // The defensive pass, for a table that reaches current-version data malformed — a hand
     // edited backup, say. Without it the zero would render as undefined on the card.
@@ -3348,6 +3360,20 @@ describe('demo data generator', () => {
         assert.ok(x.date <= todayStr, `group dated ${x.date} is in the future`));
       (g.zeros || []).forEach(z =>
         assert.ok(z.date <= todayStr, `zero dated ${z.date} is in the future`));
+      if (g.purchaseDate) assert.ok(g.purchaseDate <= todayStr, `purchase dated ${g.purchaseDate} is in the future`);
+    });
+  });
+
+  test('demo firearms are bought before they are first shot, and one stays undated', async () => {
+    const win = await ready(loadApp());
+    const demo = win.generateDemoData();
+    const dated = demo.firearms.filter(g => g.purchaseDate);
+    assert.ok(dated.length >= 2, 'some demo firearms carry a purchase date');
+    assert.ok(demo.firearms.some(g => g.purchaseDate === null), 'the blank case is shown too');
+    dated.forEach(g => {
+      const shot = demo.sessions.filter(s => s.rounds[g.id]).map(s => s.date).sort();
+      if (shot.length) assert.ok(g.purchaseDate <= shot[0],
+        `${g.name} bought ${g.purchaseDate} but first shot ${shot[0]}`);
     });
   });
 
@@ -7642,5 +7668,33 @@ describe('smoke test', () => {
     for (const tab of ['dashboard', 'log', 'sessions', 'ammo', 'stats', 'settings']) {
       assert.doesNotThrow(() => win.showTab(tab), `showTab('${tab}') threw`);
     }
+  });
+});
+// ── FIREARM PURCHASE DATE ───────────────────────────────────────────
+
+describe('firearm purchase date', () => {
+  test('saves through the form, clears back to null, and refuses the future', async () => {
+    const win = await ready(loadApp());
+    const $ = id => win.document.getElementById(id);
+    win.alert = () => {};
+    win.openAddGun();
+    $('gun-name').value = 'Test Rifle';
+    $('gun-threshold').value = '300';
+    win.eval("gunModalCalibers = ['.223 Rem']");
+    $('gun-purchase-date').value = '2024-05-06';
+    win.saveGun();
+    const gun = () => JSON.parse(win.eval("JSON.stringify(data.firearms.find(g => g.name === 'Test Rifle'))"));
+    assert.strictEqual(gun().purchaseDate, '2024-05-06');
+
+    win.openEditGun(gun().id);
+    assert.strictEqual($('gun-purchase-date').value, '2024-05-06', 'edit form shows the stored date');
+    win.setGunPurchaseDateField(null);
+    win.saveGun();
+    assert.strictEqual(gun().purchaseDate, null, 'a cleared field saves as null, not ""');
+
+    win.openEditGun(gun().id);
+    $('gun-purchase-date').value = '2999-01-01';
+    win.saveGun();
+    assert.strictEqual(gun().purchaseDate, null, 'a future date is not saved');
   });
 });

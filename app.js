@@ -50,7 +50,9 @@
 //      shot at ranges marked in both, so the zero can be 100 yd while the come-ups are
 //      listed in meters. Existing tables take zeroUnit from distanceUnit, which is exactly
 //      what the single field meant, so no table changes meaning across the migration.
-const SCHEMA_VERSION = 18;
+// v19: gun.purchaseDate added — 'YYYY-MM-DD' or null. Optional and informational; every
+//      existing firearm migrates to null rather than being given a guessed date.
+const SCHEMA_VERSION = 19;
 
 // The sentinel value for the "type your own" entry in every picker that offers one —
 // calibers, ammo, optics, tags. These once used two different sentinels, so forms that look
@@ -118,11 +120,15 @@ function generateDemoData() {
   const l1 = 'dl1', l2 = 'dl2';
   const s1 = 'ds1', s2 = 'ds2';
 
+  // Purchase dates are relative to today and all predate the 12-month session window, so no
+  // demo firearm is ever shot before it was bought. The revolver stays undated on purpose.
+  const nowD = new Date();
+  const boughtAgo = (months, day) => localISODate(new Date(nowD.getFullYear(), nowD.getMonth() - months, day));
   const firearms = [
-    { id: g1, name: 'Example Rifle', type: 'rifle', calibers: ['.223 Rem', '5.56 NATO'], opticUnit: 'mrad', cleanThreshold: 500, totalRounds: 0, cleanings: [], zeros: [], groups: [], dope: [], notes: 'Action screws: 65 in-lbs, front then rear.' },
-    { id: g2, name: 'Example Pistol', type: 'pistol', calibers: ['9mm'], cleanThreshold: 500, totalRounds: 0, cleanings: [], zeros: [], groups: [], dope: [], notes: '' },
-    { id: g3, name: 'Example Revolver', type: 'revolver', calibers: ['.357 Mag', '.38 Special'], cleanThreshold: 300, totalRounds: 0, cleanings: [], zeros: [], groups: [], dope: [], notes: '' },
-    { id: g4, name: 'Example Shotgun', type: 'shotgun', calibers: ['12 Gauge'], cleanThreshold: 500, totalRounds: 0, cleanings: [], zeros: [], groups: [], dope: [], notes: '' },
+    { id: g1, name: 'Example Rifle', type: 'rifle', calibers: ['.223 Rem', '5.56 NATO'], opticUnit: 'mrad', purchaseDate: boughtAgo(38, 14), cleanThreshold: 500, totalRounds: 0, cleanings: [], zeros: [], groups: [], dope: [], notes: 'Action screws: 65 in-lbs, front then rear.' },
+    { id: g2, name: 'Example Pistol', type: 'pistol', calibers: ['9mm'], purchaseDate: boughtAgo(22, 3), cleanThreshold: 500, totalRounds: 0, cleanings: [], zeros: [], groups: [], dope: [], notes: '' },
+    { id: g3, name: 'Example Revolver', type: 'revolver', calibers: ['.357 Mag', '.38 Special'], purchaseDate: null, cleanThreshold: 300, totalRounds: 0, cleanings: [], zeros: [], groups: [], dope: [], notes: '' },
+    { id: g4, name: 'Example Shotgun', type: 'shotgun', calibers: ['12 Gauge'], purchaseDate: boughtAgo(13, 20), cleanThreshold: 500, totalRounds: 0, cleanings: [], zeros: [], groups: [], dope: [], notes: '' },
   ];
   const locations = [
     { id: l1, name: 'Example Range North' },
@@ -760,10 +766,17 @@ function migrateData(d) {
     d.schemaVersion = 18;
   }
 
+  // v18 -> v19: optional purchase date. Nothing to infer it from, so every firearm starts blank.
+  if (d.schemaVersion === 18) {
+    d.firearms.forEach(gun => { if (gun.purchaseDate === undefined) gun.purchaseDate = null; });
+    d.schemaVersion = 19;
+  }
+
   // Defensive: ensure every gun has cleanings + zeros + calibers arrays, and ammo + sellers exist
   d.firearms.forEach(gun => {
     if (!Array.isArray(gun.cleanings)) gun.cleanings = [];
     if (!Array.isArray(gun.zeros)) gun.zeros = [];
+    if (gun.purchaseDate === undefined) gun.purchaseDate = null;
     (gun.dope || []).forEach(t => { if (!t.zeroUnit) t.zeroUnit = t.distanceUnit || 'yd'; });
     if (!Array.isArray(gun.groups)) gun.groups = [];
     gun.groups.forEach(g => {
@@ -1815,6 +1828,7 @@ function openAddGun() {
   document.getElementById('gun-threshold').value = '';
   document.getElementById('gun-optic-unit').value = '';
   document.getElementById('gun-notes').value = '';
+  setGunPurchaseDateField(null);
   gunModalCalibers = [];
   renderGunCalibersChips();
   openModal('modal-gun');
@@ -1829,9 +1843,15 @@ function openEditGun(id) {
   document.getElementById('gun-threshold').value = gun.cleanThreshold;
   document.getElementById('gun-optic-unit').value = gun.opticUnit || '';
   document.getElementById('gun-notes').value = gun.notes || '';
+  setGunPurchaseDateField(gun.purchaseDate || null);
   gunModalCalibers = [...gunCalibers(gun)];
   renderGunCalibersChips();
   openModal('modal-gun');
+}
+function setGunPurchaseDateField(value) {
+  const el = document.getElementById('gun-purchase-date');
+  el.value = value || '';
+  el.max = today();
 }
 function saveGun() {
   const id = document.getElementById('gun-edit-id').value;
@@ -1840,15 +1860,17 @@ function saveGun() {
   const threshold = parseInt(document.getElementById('gun-threshold').value, 10);
   const notes = document.getElementById('gun-notes').value.trim();
   const opticUnit = document.getElementById('gun-optic-unit').value || null;
+  const purchaseDate = document.getElementById('gun-purchase-date').value || null;
   const calibers = [...gunModalCalibers];
   if (!name) { alert('Please enter a name.'); return; }
   if (!calibers.length) { alert('Please add at least one caliber.'); return; }
   if (!threshold) { alert('Please set a clean threshold.'); return; }
+  if (purchaseDate && purchaseDate > today()) { alert('Purchase date can\'t be in the future.'); return; }
   if (id) {
     const gun = data.firearms.find(g => g.id === id);
-    if (gun) { gun.name = name; gun.type = type; gun.calibers = calibers; gun.cleanThreshold = threshold; gun.notes = notes; gun.opticUnit = opticUnit; delete gun.caliber; }
+    if (gun) { gun.name = name; gun.type = type; gun.calibers = calibers; gun.cleanThreshold = threshold; gun.notes = notes; gun.opticUnit = opticUnit; gun.purchaseDate = purchaseDate; delete gun.caliber; }
   } else {
-    data.firearms.push({ id: uid(), name, type, calibers, cleanThreshold: threshold, notes, opticUnit, totalRounds: 0, cleanings: [], zeros: [], groups: [], dope: [] });
+    data.firearms.push({ id: uid(), name, type, calibers, cleanThreshold: threshold, notes, opticUnit, purchaseDate, totalRounds: 0, cleanings: [], zeros: [], groups: [], dope: [] });
   }
   save(data);
   closeModal('modal-gun');
@@ -2057,7 +2079,8 @@ function renderGunHistory(gunId) {
   const rsq = computeRoundsSinceQuickClean(gun);
   const lastQuick = lastAnyCleanDate(gun);
   document.getElementById('history-stats').innerHTML = `
-    <div class="cleaning-meta">All-time: <span style="color:var(--text)">${(gun.totalRounds||0).toLocaleString()} rds</span></div>
+    <div class="cleaning-meta">All-time: <span style="color:var(--text)">${(gun.totalRounds||0).toLocaleString()} rds</span></div>${gun.purchaseDate ? `
+    <div class="cleaning-meta" style="margin-top:4px;">Purchased: <span style="color:var(--text)">${fmtDate(gun.purchaseDate)}</span></div>` : ''}
     <div class="cleaning-meta" style="margin-top:4px;">
       Since deep clean: <span style="color:var(--text)">${rsc} rds</span>${lastDeep ? ` <span style="color:var(--text-dim)">(${fmtDate(lastDeep)})</span>` : ''}
     </div>

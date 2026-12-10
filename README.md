@@ -6,7 +6,7 @@ your phone like a native app, with no account, no ads, and no data ever leaving 
 **[Open Range Log →](https://shawnlefebre.github.io/range-log/)** — or [host your own copy](#hosting-your-own-copy-github-pages).
 
 **Tracks:**
-- 🔫 Firearms — type, caliber(s), round counts, and clean-interval thresholds
+- 🔫 Firearms — type, caliber(s), purchase date, round counts, and clean-interval thresholds
 - 📅 Range sessions — date, location, rounds fired per firearm, notes
 - 🧼 Cleaning history — quick / deep / detail-strip, with automatic round-count resets, and
   barrel fouling carried onto the group charts

@@ -324,7 +324,7 @@
         <button class="btn btn-danger" style="width:100%;" onclick="openDeleteAllModal()">Delete All Data</button>
       </div>
     </div>
-    <div class="schema-badge">Data schema v18 · Range Log</div>
+    <div class="schema-badge">Data schema v19 · Range Log</div>
   </section>
 </div>
 
@@ -346,6 +346,13 @@
         <option value="revolver">Revolver</option>
         <option value="shotgun">Shotgun</option>
       </select>
+    </div>
+    <div class="form-group">
+      <label>Purchase date (optional)</label>
+      <div style="display:flex;gap:6px;">
+        <input type="date" id="gun-purchase-date" style="flex:1;">
+        <button type="button" class="btn btn-secondary" style="padding:8px 12px;font-size:0.7rem;" onclick="setGunPurchaseDateField(null)">Clear</button>
+      </div>
     </div>
     <div class="form-group">
       <label>Calibers (one or more)</label>

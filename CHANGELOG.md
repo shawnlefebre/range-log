@@ -11,7 +11,8 @@ changes. It's noted below wherever it did.
 
 ## Unreleased
 
-_Nothing yet._
+- **Firearms can carry a purchase date.** Optional, set in Add/Edit Firearm and shown in the
+  firearm's Details when present. Existing firearms start undated. Schema v19.
 
 ## 7.12 — several loads, and several references, on one target (2026-11-07)
 
