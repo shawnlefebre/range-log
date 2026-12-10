@@ -8520,6 +8520,14 @@ function closeModal(id) {
     openGunHistory(gunId);
   }
 }
+// Escape closes the read-only views — the same two that carry a pinned ✕. Forms are left
+// alone for the same reason they have no ✕: leaving one discards what was entered.
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  for (const id of ['modal-history', 'modal-day']) {
+    if (document.getElementById(id).classList.contains('open')) { closeModal(id); return; }
+  }
+});
 // Deliberately no click-outside-to-dismiss. These modals hold half-finished work — a
 // stray tap on the backdrop used to discard a group mid-marking. Every modal has an
 // explicit Cancel or Close button, so leaving is always a deliberate act.

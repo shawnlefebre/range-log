@@ -35,6 +35,7 @@ const SUITES = [
   ['ammo-view-check', 'ammo purchases: tap to view, edit, card buttons stay independent'],
   ['demo-check', 'load demo data: guard scaling, photo clearing, banner return'],
   ['details-cap-check', 'capped Details lists: caps, expansion, scroll panel, reset'],
+  ['modal-x-check', 'pinned close button on Details and Day; Escape; forms untouched'],
   ['stats-tabs-check', 'Stats sub-tabs: pane switching, moved charts, Upkeep ranking'],
   ['textsize-check', 'text size: every step scales without clipping or overflow'],
   ['poi-zoom-check', 'point of impact: two-finger zoom, one finger still scrolls, reset'],

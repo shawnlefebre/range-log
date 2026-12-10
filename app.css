@@ -1525,6 +1525,36 @@
     gap: 10px;
   }
   .modal-title .type-icon { color: var(--accent); margin-top: 0; }
+  /* Pinned title row with a close button, for the long read-only views (Details, Day) only.
+     Forms deliberately don't get one: a corner ✕ on a form is a Cancel that discards work.
+     The negative top/margin cancel .modal's 20px padding so the bar sits flush while pinned. */
+  .modal-header {
+    position: sticky;
+    top: -20px;
+    z-index: 2;
+    margin: -20px -20px 16px;
+    padding: 20px 12px 10px 20px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .modal-header .modal-title { margin-bottom: 0; flex: 1; min-width: 0; }
+  .modal-x {
+    flex-shrink: 0;
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 1.3rem;
+    line-height: 1;
+    padding: 6px 10px;
+    min-width: 44px;
+    min-height: 44px;
+    cursor: pointer;
+    border-radius: var(--radius);
+  }
+  .modal-x:hover, .modal-x:focus-visible { color: var(--text); }
 
   /* PROGRESS BAR */
   .clean-bar {

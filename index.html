@@ -589,7 +589,10 @@
      the calendar date rather than a session, so groups marked without one still appear. -->
 <div class="modal-overlay" id="modal-day">
   <div class="modal" style="max-width:560px;">
-    <div class="modal-title" id="day-title"></div>
+    <div class="modal-header">
+      <div class="modal-title" id="day-title"></div>
+      <button type="button" class="modal-x" onclick="closeModal('modal-day')" aria-label="Close">✕</button>
+    </div>
     <div class="modal-sub" id="day-sub"></div>
     <div id="day-context"></div>
     <div class="history-subsection"><span>Groups this day</span></div>
@@ -600,7 +603,10 @@
 
 <div class="modal-overlay" id="modal-history">
   <div class="modal" style="max-width:560px;">
-    <div class="modal-title" id="history-title">Firearm Details</div>
+    <div class="modal-header">
+      <div class="modal-title" id="history-title">Firearm Details</div>
+      <button type="button" class="modal-x" onclick="closeModal('modal-history')" aria-label="Close">✕</button>
+    </div>
     <div id="history-stats" style="margin-bottom:8px;"></div>
     <div id="history-notes"></div>
 
