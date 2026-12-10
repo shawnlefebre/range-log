@@ -8954,7 +8954,7 @@ refreshAvailablePhotoIds().then(() => {
 });
 
 // ── SERVICE WORKER & UPDATE CHECK ─────────────────────────────────
-const APP_VERSION = '7.12.1';
+const APP_VERSION = '7.12.2';
 
 function showUpdateBanner() {
   const banner = document.getElementById('update-banner');
