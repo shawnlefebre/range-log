@@ -7698,3 +7698,27 @@ describe('firearm purchase date', () => {
     assert.strictEqual(gun().purchaseDate, null, 'a future date is not saved');
   });
 });
+
+// ── ZERO DISTANCE IN FEET ───────────────────────────────────────────
+
+describe('zero distance units', () => {
+  test('a zero set in feet saves, reopens and lists as feet', async () => {
+    const win = await ready(loadApp());
+    const $ = id => win.document.getElementById(id);
+    win.alert = () => {};
+    const gunId = win.eval('data.firearms[0].id');
+    win.openLogZero(gunId);
+    $('zero-date').value = '2026-06-01';
+    $('zero-distance').value = '25';
+    $('zero-distance-unit').value = 'ft';
+    assert.strictEqual($('zero-distance-unit').value, 'ft', 'feet is offered');
+    win.saveZero();
+    const z = JSON.parse(win.eval(`JSON.stringify(data.firearms[0].zeros.find(z => z.distance === 25))`));
+    assert.strictEqual(z.distanceUnit, 'ft');
+    win.openLogZero(gunId, z.id);
+    assert.strictEqual($('zero-distance-unit').value, 'ft', 'edit form reopens in feet');
+    win.closeModal('modal-zero');
+    win.openGunHistory(gunId);
+    assert.match($('history-zeros-list').textContent, /25 ft/);
+  });
+});

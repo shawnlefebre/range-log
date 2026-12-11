@@ -16,6 +16,7 @@ changes. It's noted below wherever it did.
 - **Details and the Day view have a pinned ✕.** The title bar stays at the top while the view
   scrolls, so closing no longer means scrolling to the bottom. Escape closes them on desktop.
   Forms are unchanged: they still close only through Cancel, so a stray tap can't discard work.
+- **Zeros can be set in feet,** alongside yards and meters, matching groups.
 
 ## 7.12 — several loads, and several references, on one target (2026-11-07)
 
